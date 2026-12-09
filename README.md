@@ -14,7 +14,7 @@ Household PWA for saving Instagram, YouTube, and other links — via Telegram bo
 - Manual **Add Link** in the app
 - Favorites, search, edit notes/classification
 - PWA **Share Target** (“Share to Link Shelf”)
-- Installable PWA (online-only)
+- Installable PWA (Chrome, Edge, Brave, Android). In-app **Install app** uses `beforeinstallprompt`; iOS Safari shows Add to Home Screen steps. Navigations fall back to an offline page when the network is down.
 - **Today’s eats** — daily food picks from cooking-tagged saves (SQL-tag RAG + Gemini; not invented recipes)
 - **Friday movie** — Friday night picks from movie-tagged saves; mark **watched** to skip next time
 - Telegram digests: food **daily 8PM IST**, movies **Friday 7PM IST** (same picks as `/today` and `/movies`)
