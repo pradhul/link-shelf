@@ -2,6 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { TagIcon } from "@/components/TagIcon";
+import { TAG_ICON_CHOICES, resolveTagIcon } from "@/lib/tag-icons";
+
+type ManageSubtag = {
+  id: string;
+  name: string;
+  slug: string;
+  icon: string | null;
+  usageCount: number;
+};
 
 type ManageTag = {
   id: string;
@@ -11,13 +21,72 @@ type ManageTag = {
   sortOrder: number;
   usageCount: number;
   directUsageCount: number;
-  subtags: Array<{
-    id: string;
-    name: string;
-    slug: string;
-    usageCount: number;
-  }>;
+  subtags: ManageSubtag[];
 };
+
+/** Override the automatic icon for one tag, or hand it back to automatic. */
+function IconPicker({
+  tag,
+  onPick,
+  onClose,
+}: {
+  tag: { name: string; slug: string; icon: string | null };
+  onPick: (icon: string | null) => void;
+  onClose: () => void;
+}) {
+  const auto = resolveTagIcon(tag.name, tag.slug);
+
+  return (
+    <div className="mt-3 rounded-lg bg-surface-container-low p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-outline">
+          Icon for {tag.name}
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="text-xs font-semibold text-on-surface-variant"
+        >
+          Close
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onPick(null)}
+        className={`mb-2 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${
+          tag.icon === null
+            ? "bg-secondary-container text-on-secondary-container"
+            : "text-on-surface-variant hover:bg-surface-container-high"
+        }`}
+      >
+        <TagIcon tag={{ name: tag.name, slug: tag.slug, icon: null }} size={18} />
+        <span>
+          Automatic{auto ? "" : " — no match, using first letter"}
+        </span>
+      </button>
+
+      <div className="grid max-h-44 grid-cols-8 gap-1 overflow-y-auto sm:grid-cols-12">
+        {TAG_ICON_CHOICES.map((name) => (
+          <button
+            key={name}
+            type="button"
+            title={name.replace(/_/g, " ")}
+            aria-label={name.replace(/_/g, " ")}
+            onClick={() => onPick(name)}
+            className={`flex h-8 items-center justify-center rounded-lg ${
+              tag.icon === name
+                ? "bg-secondary-container text-on-secondary-container"
+                : "text-on-surface-variant hover:bg-surface-container-high"
+            }`}
+          >
+            <TagIcon tag={{ name, icon: name }} size={18} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function ManageTagsPage() {
   const [items, setItems] = useState<ManageTag[]>([]);
@@ -27,6 +96,7 @@ export default function ManageTagsPage() {
   const [editName, setEditName] = useState("");
   const [mergeSource, setMergeSource] = useState("");
   const [mergeTarget, setMergeTarget] = useState("");
+  const [iconPickerId, setIconPickerId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -58,6 +128,21 @@ export default function ManageTagsPage() {
       return;
     }
     setEditingId(null);
+    await load();
+  }
+
+  async function setIcon(id: string, icon: string | null) {
+    setIconPickerId(null);
+    const res = await fetch("/api/tags", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, icon }),
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      alert(data.error || "Could not change icon");
+      return;
+    }
     await load();
   }
 
@@ -151,9 +236,18 @@ export default function ManageTagsPage() {
                 className="rounded-xl bg-surface-container-lowest p-4 ring-1 ring-outline-variant/30"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="material-symbols-outlined text-on-surface-variant">
-                    {tag.icon ?? "label"}
-                  </span>
+                  <button
+                    type="button"
+                    title="Change icon"
+                    aria-label={`Change icon for ${tag.name}`}
+                    aria-expanded={iconPickerId === tag.id}
+                    onClick={() =>
+                      setIconPickerId(iconPickerId === tag.id ? null : tag.id)
+                    }
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high"
+                  >
+                    <TagIcon tag={tag} size={20} />
+                  </button>
                   {editingId === tag.id ? (
                     <>
                       <input
@@ -229,13 +323,33 @@ export default function ManageTagsPage() {
                   )}
                 </div>
 
+                {iconPickerId === tag.id && (
+                  <IconPicker
+                    tag={tag}
+                    onPick={(icon) => setIcon(tag.id, icon)}
+                    onClose={() => setIconPickerId(null)}
+                  />
+                )}
+
                 {tag.subtags.length > 0 && (
                   <ul className="mt-3 space-y-2 border-t border-outline-variant/30 pt-3">
                     {tag.subtags.map((sub) => (
-                      <li
-                        key={sub.id}
-                        className="flex flex-wrap items-center gap-2 pl-2 text-sm"
-                      >
+                      <li key={sub.id} className="pl-2 text-sm">
+                        <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          title="Change icon"
+                          aria-label={`Change icon for ${sub.name}`}
+                          aria-expanded={iconPickerId === sub.id}
+                          onClick={() =>
+                            setIconPickerId(
+                              iconPickerId === sub.id ? null : sub.id,
+                            )
+                          }
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high"
+                        >
+                          <TagIcon tag={sub} size={16} />
+                        </button>
                         {editingId === sub.id ? (
                           <>
                             <input
@@ -286,6 +400,14 @@ export default function ManageTagsPage() {
                               </button>
                             )}
                           </>
+                        )}
+                        </div>
+                        {iconPickerId === sub.id && (
+                          <IconPicker
+                            tag={sub}
+                            onPick={(icon) => setIcon(sub.id, icon)}
+                            onClose={() => setIconPickerId(null)}
+                          />
                         )}
                       </li>
                     ))}

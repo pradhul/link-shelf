@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "icons:generate": "npx --yes tsx scripts/generate-tag-icon-paths.ts",
+    "icons:verify": "npx --yes tsx scripts/verify-tag-icons.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",

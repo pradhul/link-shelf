@@ -12,6 +12,7 @@ import { MobileNav } from "./MobileNav";
 import { NotesSheet } from "./NotesSheet";
 import { PageTransition } from "./PageTransition";
 import { SearchBar } from "./SearchBar";
+import { TagIcon } from "./TagIcon";
 import { Toast } from "./Toast";
 
 type Props = {
@@ -23,6 +24,8 @@ type Props = {
   subtags?: Tag[];
   activeSubtagSlug?: string | null;
   tagSlug?: string;
+  /** Shelf whose icon leads the heading (tag shelves only). */
+  titleTag?: Tag;
   showBulkRepair?: boolean;
   showAiCategorize?: boolean;
 };
@@ -36,6 +39,7 @@ export function ShelfShell({
   subtags,
   activeSubtagSlug,
   tagSlug,
+  titleTag,
   showBulkRepair = false,
   showAiCategorize = false,
 }: Props) {
@@ -176,7 +180,8 @@ export function ShelfShell({
           <PageTransition>
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h1 className="text-2xl font-bold text-on-surface md:text-3xl">
+                <h1 className="flex items-center gap-2 text-2xl font-bold text-on-surface md:text-3xl">
+                  {titleTag && <TagIcon tag={titleTag} size={26} />}
                   {title}
                 </h1>
                 <p className="mt-1 text-sm text-on-surface-variant">{subtitle}</p>
@@ -239,12 +244,13 @@ export function ShelfShell({
                   <a
                     key={s.id}
                     href={`/tags/${tagSlug}?sub=${s.slug}`}
-                    className={`rounded-full px-3 py-1.5 text-sm font-medium ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${
                       activeSubtagSlug === s.slug
                         ? "bg-secondary-container text-on-secondary-container"
                         : "bg-surface-container-high text-on-surface-variant"
                     }`}
                   >
+                    <TagIcon tag={s} size={16} />
                     {s.name}
                   </a>
                 ))}

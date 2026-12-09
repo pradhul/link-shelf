@@ -46,6 +46,7 @@ export default async function TagShelfPage({
         subtags={subtags}
         activeSubtagSlug={activeSub?.slug ?? null}
         tagSlug={tag.slug}
+        titleTag={tag}
       />
     </Suspense>
   );

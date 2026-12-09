@@ -54,6 +54,7 @@ export const tags = pgTable(
     name: text("name").notNull(),
     slug: text("slug").notNull(),
     parentId: uuid("parent_id"),
+    /** Manual icon override; null = matched from the tag text at render time. */
     icon: text("icon"),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
