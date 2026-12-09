@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Tag } from "@/lib/schema";
+import { InstallApp } from "./InstallApp";
 
 type Props = {
   topTags: Tag[];
@@ -135,6 +136,7 @@ export function Sidebar({
           <span className="material-symbols-outlined text-[18px]">add</span>
           Add Link
         </button>
+        <InstallApp variant="sidebar" />
         <button
           type="button"
           onClick={logout}

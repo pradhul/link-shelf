@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import { RegisterSW } from "@/components/RegisterSW";
 import "./globals.css";
 
@@ -40,6 +41,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full font-sans text-on-background">
+        <Script src="/install-capture.js" strategy="beforeInteractive" />
         <RegisterSW />
         {children}
       </body>

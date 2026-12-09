@@ -12,7 +12,10 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/api/auth") ||
     pathname.startsWith("/manifest.webmanifest") ||
     pathname.startsWith("/sw.js") ||
-    pathname.startsWith("/icons")
+    pathname.startsWith("/icons") ||
+    pathname.startsWith("/screenshots") ||
+    pathname === "/offline.html" ||
+    pathname === "/install-capture.js"
   ) {
     return NextResponse.next();
   }

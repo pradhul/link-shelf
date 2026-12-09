@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#002045" />
+    <title>Offline · The Link Shelf</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fbf9f4;
+        --ink: #002045;
+        --muted: #4a5a6a;
+        --surface: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, #e8eef5 0%, transparent 42%),
+          radial-gradient(circle at bottom right, #dfe8f4 0%, transparent 40%),
+          var(--bg);
+        color: var(--ink);
+      }
+      main {
+        width: min(100%, 28rem);
+        padding: 2rem;
+        border-radius: 1rem;
+        background: var(--surface);
+        box-shadow: 0 18px 40px rgba(0, 32, 69, 0.08);
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.75rem;
+      }
+      p {
+        margin: 0 0 1.25rem;
+        font-family: system-ui, sans-serif;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 0.75rem;
+        background: var(--ink);
+        color: #fff;
+        font: 600 0.95rem system-ui, sans-serif;
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You're offline</h1>
+      <p>
+        The Link Shelf needs a network connection to load your shelves. Check
+        your connection, then try again.
+      </p>
+      <button type="button" onclick="location.reload()">Retry</button>
+    </main>
+  </body>
+</html>

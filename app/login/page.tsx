@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { InstallApp } from "@/components/InstallApp";
 
 function LoginForm() {
   const router = useRouter();
@@ -38,7 +39,8 @@ function LoginForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-margin-mobile md:p-margin-desktop">
-      <main className="w-full max-w-sm">
+      <main className="flex w-full max-w-sm flex-col gap-4">
+        <InstallApp variant="banner" />
         <div className="relative z-10 flex flex-col gap-unit-6 overflow-hidden rounded-xl bg-surface-container-lowest p-unit-8 shadow-lg transition-transform duration-500 hover:-translate-y-1">
           <div className="absolute -right-16 -top-16 z-0 h-32 w-32 rounded-full bg-primary-fixed-dim/20 blur-2xl" />
           <div className="absolute -bottom-16 -left-16 z-0 h-32 w-32 rounded-full bg-tertiary-fixed-dim/20 blur-2xl" />
