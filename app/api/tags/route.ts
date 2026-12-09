@@ -8,6 +8,7 @@ import {
   mergeTags,
   renameTag,
   reorderTopTags,
+  setTagIcon,
 } from "@/lib/tags";
 
 export async function GET(request: Request) {
@@ -71,8 +72,19 @@ export async function PATCH(request: Request) {
   try {
     const body = await request.json();
     const id = String(body.id ?? "");
+    if (!id) {
+      return NextResponse.json({ error: "id required" }, { status: 400 });
+    }
+
+    // `icon: null` clears the override and goes back to automatic matching.
+    if ("icon" in body) {
+      const icon = body.icon === null ? null : String(body.icon).trim();
+      const tag = await setTagIcon(id, icon);
+      return NextResponse.json(tag);
+    }
+
     const name = String(body.name ?? "").trim();
-    if (!id || !name) {
+    if (!name) {
       return NextResponse.json(
         { error: "id and name required" },
         { status: 400 },

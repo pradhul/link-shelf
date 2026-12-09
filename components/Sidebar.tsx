@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Tag } from "@/lib/schema";
+import { TagIcon } from "./TagIcon";
 
 type Props = {
   topTags: Tag[];
@@ -27,14 +28,20 @@ export function Sidebar({
     router.refresh();
   }
 
+  const symbol = (name: string) => (
+    <span className="material-symbols-outlined text-[20px]">{name}</span>
+  );
+
   const navItem = (
     href: string,
     label: string,
-    icon: string,
+    icon: React.ReactNode,
     active: boolean,
     badge?: number,
+    key?: string,
   ) => (
     <Link
+      key={key}
       href={href}
       onClick={onNavigate}
       className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
@@ -43,7 +50,7 @@ export function Sidebar({
           : "text-on-surface-variant hover:bg-surface-container-high"
       }`}
     >
-      <span className="material-symbols-outlined text-[20px]">{icon}</span>
+      <span className="flex w-5 shrink-0 justify-center">{icon}</span>
       <span className="flex-1">{label}</span>
       {typeof badge === "number" && badge > 0 && (
         <span className="rounded-full bg-tertiary-fixed-dim/20 px-2 py-0.5 text-[10px] font-bold text-on-surface">
@@ -67,29 +74,29 @@ export function Sidebar({
           Collections
         </p>
         <nav className="flex flex-col gap-1">
-          {navItem("/", "All Items", "view_agenda", pathname === "/")}
+          {navItem("/", "All Items", symbol("view_agenda"), pathname === "/")}
           {navItem(
             "/today",
             "Today's eats",
-            "restaurant",
+            symbol("restaurant"),
             pathname === "/today",
           )}
           {navItem(
             "/movies",
             "Friday movie",
-            "movie",
+            symbol("movie"),
             pathname === "/movies",
           )}
           {navItem(
             "/favorites",
             "Favorites",
-            "star",
+            symbol("star"),
             pathname === "/favorites",
           )}
           {navItem(
             "/uncategorized",
             "Uncategorized",
-            "label_off",
+            symbol("label_off"),
             pathname === "/uncategorized",
             uncategorizedCount,
           )}
@@ -119,8 +126,10 @@ export function Sidebar({
             navItem(
               `/tags/${tag.slug}`,
               tag.name,
-              tag.icon ?? "label",
+              <TagIcon tag={tag} size={20} />,
               pathname === `/tags/${tag.slug}`,
+              undefined,
+              tag.id,
             ),
           )}
         </nav>

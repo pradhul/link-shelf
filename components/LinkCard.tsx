@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { SaveWithTags } from "@/lib/saves";
+import { TagIcon } from "./TagIcon";
 
 type Props = {
   save: SaveWithTags;
@@ -163,15 +164,17 @@ export function LinkCard({
             <span key={topTag.id} className="contents">
               <Link
                 href={`/tags/${topTag.slug}`}
-                className="tag-jerk rounded-full bg-secondary-container px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-on-secondary-container transition hover:brightness-95"
+                className="tag-jerk inline-flex items-center gap-1 rounded-full bg-secondary-container px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-on-secondary-container transition hover:brightness-95"
               >
+                <TagIcon tag={topTag} size={12} />
                 {topTag.name}
               </Link>
               {subTag && (
                 <Link
                   href={`/tags/${topTag.slug}?sub=${subTag.slug}`}
-                  className="tag-jerk rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant transition hover:bg-surface-container-highest"
+                  className="tag-jerk inline-flex items-center gap-1 rounded-full bg-surface-container-high px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant transition hover:bg-surface-container-highest"
                 >
+                  <TagIcon tag={subTag} size={12} />
                   {subTag.name}
                 </Link>
               )}

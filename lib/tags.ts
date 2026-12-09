@@ -1,22 +1,13 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { getDb } from "./db";
 import { saveTags, tags, type Tag } from "./schema";
+import { TAG_ICON_PATHS } from "./tag-icon-paths";
 
-const DEFAULT_ICONS: Record<string, string> = {
-  recipes: "restaurant",
-  recipe: "restaurant",
-  movies: "movie",
-  movie: "movie",
-  films: "movie",
-  film: "movie",
-  travel: "explore",
-  funny: "mood",
-  fitness: "fitness_center",
-  workout: "fitness_center",
-  design: "palette",
-  tech: "memory",
-  shopping: "shopping_bag",
-};
+/**
+ * `tags.icon` holds a manual override only. A null icon means the UI picks one
+ * from the tag's text via `resolveTagIcon`, so new tags never need an icon
+ * chosen for them and renames re-run the match automatically.
+ */
 
 export function slugify(input: string) {
   const base = input
@@ -87,7 +78,6 @@ export async function findOrCreateTag(
 
   if (existing) return existing;
 
-  const icon = parentId ? null : DEFAULT_ICONS[slug] ?? "label";
   let sortOrder = 0;
   if (!parentId) {
     const [maxSort] = await db
@@ -105,7 +95,6 @@ export async function findOrCreateTag(
       name: titleCase(name),
       slug,
       parentId,
-      icon,
       sortOrder,
     })
     .returning();
@@ -194,13 +183,30 @@ export async function renameTag(id: string, name: string) {
 
   if (conflict) throw new Error("A tag with that name already exists");
 
-  const icon = tag.parentId
-    ? tag.icon
-    : DEFAULT_ICONS[newSlug] ?? tag.icon ?? "label";
+  // Icon is left alone: null keeps following the new name, an override sticks.
+  const [updated] = await db
+    .update(tags)
+    .set({ name: newName, slug: newSlug })
+    .where(eq(tags.id, id))
+    .returning();
+
+  return updated;
+}
+
+/** Pin a tag to a specific icon, or pass null to go back to automatic. */
+export async function setTagIcon(id: string, icon: string | null) {
+  const db = getDb();
+  const tag = await getTagById(id);
+  if (!tag) throw new Error("Tag not found");
+
+  const next = icon?.trim() || null;
+  if (next && !(next in TAG_ICON_PATHS)) {
+    throw new Error("Unknown icon");
+  }
 
   const [updated] = await db
     .update(tags)
-    .set({ name: newName, slug: newSlug, icon })
+    .set({ icon: next })
     .where(eq(tags.id, id))
     .returning();
 
