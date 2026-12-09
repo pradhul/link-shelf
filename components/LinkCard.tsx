@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SaveWithTags } from "@/lib/saves";
+import { queueThumbnailRefresh } from "@/lib/thumbnail-refresh";
 
 type Props = {
   save: SaveWithTags;
@@ -41,6 +42,76 @@ function sourceIcon(source: SaveWithTags["source"]) {
 
 const EXIT_MS = 300;
 
+/** Start scraping slightly before the card scrolls into view. */
+const PREFETCH_MARGIN = "200px";
+
+/**
+ * Keeps a card's preview image working: a save whose thumbnail was never
+ * scraped, or whose stored URL has stopped loading, is re-scraped once it
+ * scrolls into view. The refresh is queued so a full grid stays throttled, and
+ * the server persists the result just like the manual refresh button does.
+ */
+function useCardThumbnail(save: SaveWithTags) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const storedUrl = save.thumbnailUrl;
+  const [lastStoredUrl, setLastStoredUrl] = useState(storedUrl);
+  const [scrapedUrl, setScrapedUrl] = useState<string | null>(null);
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
+  const [attempted, setAttempted] = useState(false);
+  // No IntersectionObserver (old browser / SSR) means "treat every card as visible".
+  const [inView, setInView] = useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+
+  // A newer server render (manual refresh, router.refresh) wins over whatever
+  // this card scraped on its own.
+  if (lastStoredUrl !== storedUrl) {
+    setLastStoredUrl(storedUrl);
+    setScrapedUrl(null);
+    setAttempted(false);
+  }
+
+  const thumbnailUrl = scrapedUrl ?? storedUrl;
+  const isBroken = Boolean(thumbnailUrl) && brokenUrl === thumbnailUrl;
+  const needsThumbnail = !thumbnailUrl || isBroken;
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!needsThumbnail || inView || !frame) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: PREFETCH_MARGIN },
+    );
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [needsThumbnail, inView]);
+
+  useEffect(() => {
+    if (!inView || !needsThumbnail) return;
+    let live = true;
+    queueThumbnailRefresh(save.id).then((url) => {
+      if (!live) return;
+      if (url) setScrapedUrl(url);
+      setAttempted(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [inView, needsThumbnail, save.id]);
+
+  return {
+    frameRef,
+    thumbnailUrl: isBroken ? null : thumbnailUrl,
+    fetching: needsThumbnail && inView && !attempted,
+    onImageError: () => setBrokenUrl(thumbnailUrl),
+  };
+}
+
 export function LinkCard({
   save,
   onEdit,
@@ -54,6 +125,8 @@ export function LinkCard({
   const [starBump, setStarBump] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const { frameRef, thumbnailUrl, fetching, onImageError } =
+    useCardThumbnail(save);
   const notes = save.notes?.trim() ?? "";
   const showDescription = !notes && Boolean(save.description?.trim());
   const icon = sourceIcon(save.source);
@@ -100,7 +173,10 @@ export function LinkCard({
         exiting ? "card-exiting" : ""
       }`}
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-surface-container">
+      <div
+        ref={frameRef}
+        className="relative aspect-[16/10] overflow-hidden bg-surface-container"
+      >
         <a
           href={save.url}
           target="_blank"
@@ -108,16 +184,23 @@ export function LinkCard({
           className="absolute inset-0 block"
           aria-label={`Open ${save.title || hostname(save.url)}`}
         >
-          {save.thumbnailUrl ? (
+          {thumbnailUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={save.thumbnailUrl}
+              src={thumbnailUrl}
               alt=""
+              onError={onImageError}
               className="h-full w-full object-cover transition group-hover:scale-[1.02]"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-primary-container/10 text-primary">
-              <span className="material-symbols-outlined text-4xl">link</span>
+              <span
+                className={`material-symbols-outlined text-4xl ${
+                  fetching ? "animate-spin" : ""
+                }`}
+              >
+                {fetching ? "refresh" : "link"}
+              </span>
             </div>
           )}
         </a>
